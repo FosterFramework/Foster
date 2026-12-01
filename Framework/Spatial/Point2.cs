@@ -133,6 +133,15 @@ public struct Point2(int x, int y) : IEquatable<Point2>
 		Clamp(bounds.TopLeft, bounds.BottomRight);
 
 	/// <summary>
+	/// Access or set <see cref="Point2"/> values by axis index. For simplicity, index 0 is X, any other value is Y.
+	/// </summary>
+	public int this[int axisIndex]
+	{
+		get => axisIndex == 0 ? X : Y;
+		set => (axisIndex == 0 ? ref X : ref Y) = value;
+	}
+
+	/// <summary>
 	/// Mirror the point around an x-value
 	/// </summary>
 	public readonly Point2 MirrorX(int x) => (x - (X - x), Y);
