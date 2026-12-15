@@ -162,6 +162,16 @@ public struct Line(Vector2 from, Vector2 to) : IConvexShape, IEquatable<Line>
 	}
 
 	/// <summary>
+	/// Create a <see cref="Quad"/> from this <see cref="Line"/>, with clockwise winding
+	/// </summary>
+	/// <param name="thickness">The width of the resulting <see cref="Quad"/> along the perpendicular of the <see cref="Line"/>'s direction</param>
+	public readonly Quad ToQuad(float thickness)
+	{
+		var perp = Direction.TurnLeft() * thickness/2;
+		return new(From + perp, To + perp, To - perp, From - perp);
+	}
+
+	/// <summary>
 	/// Get the shortest distance between the two lines
 	/// </summary>
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
