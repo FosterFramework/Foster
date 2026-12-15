@@ -412,16 +412,20 @@ internal unsafe class GraphicsDeviceSDL(App app, GraphicsDriver preferred) : Gra
 		// don't present to the screen if we're not visible
 		if (inBackground)
 		{
-			FlushCommands(stall: false);
+			FlushCommands(stall: true);
 			return;
 		}
 
 		// present each window
+		var anyPresented = false;
 		foreach (var state in windows.Values)
-			PresentWindow(state);
+		{
+			if (PresentWindow(state))
+				anyPresented = true;
+		}
 
 		// submit and present to screen
-		FlushCommands(stall: false);
+		FlushCommands(stall: !anyPresented);
 
 		// reclaim any pending windows
 		foreach (var state in windows.Values)
@@ -451,22 +455,22 @@ internal unsafe class GraphicsDeviceSDL(App app, GraphicsDriver preferred) : Gra
 		}
 	}
 
-	private void PresentWindow(WindowState state)
+	private bool PresentWindow(WindowState state)
 	{
 		// on some platforms, like Android, it's possible to lose the underlying surface when
 		// we move the app to the background. Account for that, and reclaim the window when we resume.
 		if (state.ReclaimPending)
-			return;
+			return false;
 
 		// if the window is hidden, we do not draw to it
 		if ((SDL_GetWindowFlags(state.Handle) & (SDL_WindowFlags.SDL_WINDOW_HIDDEN | SDL_WindowFlags.SDL_WINDOW_OCCLUDED)) != 0)
-			return;
+			return false;
 
 		// get the swapchain for this window
 		if (!SDL_WaitAndAcquireGPUSwapchainTexture(cmdRender, state.Handle, out var scTex, out var scW, out var scH))
 		{
 			Log.Warning(App.CreateErrorMessageFromSDL(nameof(SDL_WaitAndAcquireGPUSwapchainTexture)));
-			return;
+			return false;
 		}
 
 		// blit backbuffer to swapchain
@@ -522,6 +526,8 @@ internal unsafe class GraphicsDeviceSDL(App app, GraphicsDriver preferred) : Gra
 				state.Backbuffer = new(this, state.BackbufferSize.X, state.BackbufferSize.Y, backbufferFormat, BackbufferName);
 			}
 		}
+
+		return true;
 	}
 
 	/// <summary>
