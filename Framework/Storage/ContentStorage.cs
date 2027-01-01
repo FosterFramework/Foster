@@ -107,10 +107,18 @@ public sealed class ContentStorage : StorageContainer
 			// doesn't pattern match
 			if (data.SearchPattern != null)
 			{
-				// path relative to the root path
-				var relativeToSearch = Calc.NormalizePath(Path.GetRelativePath(data.SearchPath, path));
-				if (!data.SearchPattern.IsMatch(relativeToSearch))
-					return SDL_EnumerationResult.SDL_ENUM_CONTINUE;
+				if (!string.IsNullOrEmpty(data.SearchPath))
+				{
+					// path relative to the root path
+					var relativeToSearch = Calc.NormalizePath(Path.GetRelativePath(data.SearchPath, path));
+					if (!data.SearchPattern.IsMatch(relativeToSearch))
+						return SDL_EnumerationResult.SDL_ENUM_CONTINUE;
+				}
+				else
+				{
+					if (!data.SearchPattern.IsMatch(path))
+						return SDL_EnumerationResult.SDL_ENUM_CONTINUE;
+				}
 			}
 
 			data.Entries.Add(path);
